@@ -1,9 +1,10 @@
-// Container policy for CVE-2026-111497. This does not change npm's engines field.
+// Container policy for the December 2026 Node security release. This does not change npm's engines field.
 // Keep the image on Node 22 to preserve linux/arm/v7. A future major upgrade
 // must update this policy and verify every published platform deliberately.
 'use strict';
 
-const MINIMUM = '22.23.4';
+const MINIMUM = '22.24.0';
+const [MINIMUM_MAJOR, MINIMUM_MINOR, MINIMUM_PATCH] = MINIMUM.split('.').map(Number);
 
 function assertContainerNodeVersion(version) {
   const match = typeof version === 'string' &&
@@ -13,17 +14,17 @@ function assertContainerNodeVersion(version) {
   if (
     parts.length !== 3 ||
     !parts.every(Number.isSafeInteger) ||
-    major !== 22 ||
-    minor < 23 ||
-    (minor === 23 && patch < 4)
+    major !== MINIMUM_MAJOR ||
+    minor < MINIMUM_MINOR ||
+    (minor === MINIMUM_MINOR && patch < MINIMUM_PATCH)
   ) {
     throw new Error(
-      `Container requires a stable Node 22 release >= ${MINIMUM}; got ${String(version)}`
+      `Container requires a stable Node ${MINIMUM_MAJOR} release >= ${MINIMUM}; got ${String(version)}`
     );
   }
 }
 
-module.exports = { assertContainerNodeVersion };
+module.exports = { assertContainerNodeVersion, MINIMUM };
 
 if (require.main === module) {
   try {

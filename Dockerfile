@@ -1,8 +1,8 @@
 # Multi-stage build for optimal image size
 # Node 22 retains linux/arm/v7 alongside amd64 and arm64. Pin the patched
-# multi-platform index; CVE-2026-111497 is fixed in Node 22.23.4.
-# https://nodejs.org/en/blog/vulnerability/october-2026-security-releases
-FROM node:22.23.4-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS builder
+# multi-platform index and keep the existing Alpine 3.24 minor.
+# https://nodejs.org/en/blog/vulnerability/december-2026-security-releases
+FROM node:22.24.0-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75 AS builder
 
 # Execute the security-floor check with this platform's actual Node binary.
 COPY scripts/assert-container-node.cjs /tmp/assert-container-node.cjs
@@ -27,7 +27,7 @@ COPY . .
 RUN npm run build
 
 # Production stage
-FROM node:22.23.4-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS production
+FROM node:22.24.0-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75 AS production
 
 # Execute the security-floor check with this platform's actual Node binary.
 COPY scripts/assert-container-node.cjs /tmp/assert-container-node.cjs
