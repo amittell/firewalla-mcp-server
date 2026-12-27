@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `get_active_alarms` refuses arguments that its input schema does not list
+  with a `validation_error` that names each one, instead of ignoring them.
+  A misspelled `query` (for example `qurey`) returned unfiltered alarms as a
+  success; nothing is sent. `include_total_count` and `force_refresh`, which
+  the handler reads, are now in the listed schema and accepted.
+
 ### Changed
 
 - **Breaking:** Node.js 20.19.0 is the minimum supported runtime. Node 18

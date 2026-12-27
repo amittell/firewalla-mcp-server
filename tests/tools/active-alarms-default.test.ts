@@ -66,13 +66,15 @@ describe('get_active_alarms status default', () => {
     }
   );
 
-  it('ignores the undocumented severity argument instead of sending severity:', async () => {
+  it('refuses the undocumented severity argument instead of sending severity:', async () => {
     const { client, request } = makeClient();
-    await new GetActiveAlarmsHandler().execute(
+    const res = await new GetActiveAlarmsHandler().execute(
       { query: 'type:1', severity: 'high', limit: 5 },
       client
     );
-    expect(sentQuery(request)).toBe('status:1 type:1');
+    expect(res.isError).toBe(true);
+    expect(JSON.stringify(res)).toContain("'severity'");
+    expect(request).not.toHaveBeenCalled();
   });
 
   it('recent threats count active alarms only', async () => {

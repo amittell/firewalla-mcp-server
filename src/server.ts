@@ -142,6 +142,16 @@ export class FirewallaMCPServer {
                   type: 'string',
                   description: 'Pagination cursor from previous response',
                 },
+                include_total_count: {
+                  type: 'boolean',
+                  description:
+                    'When true and more pages exist, read every page to return the total count (default: false)',
+                },
+                force_refresh: {
+                  type: 'boolean',
+                  description:
+                    'Bypass the response cache for this call (default: false)',
+                },
               },
               required: [],
             },

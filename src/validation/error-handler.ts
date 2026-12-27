@@ -171,6 +171,43 @@ export function queryShapeRefusal(
 }
 
 /**
+ * Refuse arguments that are not in the tool's input schema. Without this
+ * check a misspelled optional argument (for example `qurey` for `query`) is
+ * ignored, so the call runs without the filter the caller asked for.
+ *
+ * @param tool - The tool's name, for the response
+ * @param args - The arguments as given
+ * @param allowed - The argument names the tool accepts (its schema properties)
+ */
+export function unknownArgumentsRefusal(
+  tool: string,
+  args: unknown,
+  allowed: readonly string[]
+): ReturnType<typeof createErrorResponse> | undefined {
+  if (typeof args !== 'object' || args === null || Array.isArray(args)) {
+    return undefined;
+  }
+  const unknown = Object.keys(args as Record<string, unknown>).filter(
+    key => !allowed.includes(key)
+  );
+  if (unknown.length === 0) {
+    return undefined;
+  }
+  const names = unknown.map(key => `'${key}'`).join(', ');
+  const errors = unknown.map(
+    key =>
+      `Unknown argument '${key}'. Allowed arguments: ${allowed.join(', ')}`
+  );
+  return createErrorResponse(
+    tool,
+    `Unknown argument${unknown.length > 1 ? 's' : ''}: ${names}`,
+    ErrorType.VALIDATION_ERROR,
+    { unknown_arguments: unknown, allowed_arguments: [...allowed] },
+    errors
+  );
+}
+
+/**
  * Create a legacy error response for backward compatibility
  * @deprecated Use createErrorResponse with ErrorType instead
  */
