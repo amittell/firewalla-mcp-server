@@ -19,6 +19,7 @@ import {
   SafeAccess,
   ErrorType,
   queryShapeRefusal,
+  unknownArgumentsRefusal,
 } from '../../validation/error-handler.js';
 import {
   unixToISOStringOrNow,
@@ -42,6 +43,17 @@ import {
 } from '../../utils/timeout-manager.js';
 import { validateAlarmId } from '../../utils/alarm-id-validation.js';
 import { mspAnd } from '../../utils/msp-query.js';
+
+/** The arguments get_active_alarms takes: its inputSchema properties */
+const GET_ACTIVE_ALARMS_ARGUMENTS = [
+  'query',
+  'groupBy',
+  'sortBy',
+  'limit',
+  'cursor',
+  'include_total_count',
+  'force_refresh',
+] as const;
 
 export class GetActiveAlarmsHandler extends BaseToolHandler {
   name = 'get_active_alarms';
@@ -70,6 +82,17 @@ export class GetActiveAlarmsHandler extends BaseToolHandler {
     firewalla: FirewallaClient
   ): Promise<ToolResponse> {
     try {
+      // An argument the schema does not list is refused, not ignored: a
+      // misspelled `qurey` used to return unfiltered alarms as a success
+      const unknownArgsRefusal = unknownArgumentsRefusal(
+        this.name,
+        args,
+        GET_ACTIVE_ALARMS_ARGUMENTS
+      );
+      if (unknownArgsRefusal) {
+        return unknownArgsRefusal;
+      }
+
       // Parameter validation
       const queryValidation = ParameterValidator.validateOptionalString(
         args?.query,
